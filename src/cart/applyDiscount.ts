@@ -14,21 +14,31 @@ export interface Discount {
 export class DiscountError extends Error {}
 
 function findDiscount(code: string, catalog: Discount[]): Discount {
-  const discount = catalog.find((d) => d.code === code);
+  const wanted = code.trim().toUpperCase();
+  const discount = catalog.find((d) => d.code.toUpperCase() === wanted);
   if (!discount) {
     throw new DiscountError(`Unknown discount code: ${code}`);
   }
   return discount;
 }
 
+const IRAQ_OFFSET_MS = 3 * 60 * 60 * 1000; // Iraq is UTC+3, no daylight saving
+
+// Today's date in Iraq as "YYYY-MM-DD".
+function iraqDate(now: Date): string {
+  return new Date(now.getTime() + IRAQ_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+// expiresAt is the last valid day, so the code still works on that day.
 function isExpired(discount: Discount, today: Date): boolean {
   if (!discount.expiresAt) return false;
-  return discount.expiresAt < today.toISOString();
+  return discount.expiresAt < iraqDate(today);
 }
 
 /**
- * Applies each code in the order the customer entered them.
- * Returns the new total in IQD.
+ * Applies at most one discount code to the order (more than one throws).
+ * Codes ignore case and surrounding spaces.
+ * Returns the new total in whole IQD, never below 0.
  */
 export function applyDiscounts(
   totalIqd: number,
@@ -36,6 +46,10 @@ export function applyDiscounts(
   catalog: Discount[],
   today: Date = new Date()
 ): number {
+  if (codes.length > 1) {
+    throw new DiscountError("You can use only one code per order");
+  }
+
   let total = totalIqd;
 
   for (const code of codes) {
@@ -58,5 +72,5 @@ export function applyDiscounts(
     }
   }
 
-  return Math.round(total);
+  return Math.max(0, Math.round(total));
 }

@@ -38,4 +38,50 @@ describe("applyDiscounts", () => {
   it.todo("my unusual input 1");
   it.todo("my unusual input 2");
   it.todo("my unusual input 3");
+
+  // Spec: specs/safe-discount-codes.md, one test per table row.
+  it("spec row 1: EID10 on 200,000 gives 180,000", () => {
+    expect(applyDiscounts(200000, ["EID10"], catalog, midDecember)).toBe(180000);
+  });
+
+  it("spec row 2: the same code twice is rejected", () => {
+    expect(() =>
+      applyDiscounts(200000, ["EID10", "EID10"], catalog, midDecember)
+    ).toThrow(new DiscountError("You can use only one code per order"));
+  });
+
+  it("spec row 3: case and surrounding spaces do not matter", () => {
+    expect(applyDiscounts(200000, [" eid10 "], catalog, midDecember)).toBe(180000);
+  });
+
+  it("spec row 4: a code works on its last day until midnight in Iraq", () => {
+    const lastDayLateUtc = new Date("2026-12-31T20:59:00Z"); // 23:59 in Iraq
+    expect(applyDiscounts(200000, ["EID10"], catalog, lastDayLateUtc)).toBe(180000);
+  });
+
+  it("spec row 5: a code stops at midnight in Iraq after its last day", () => {
+    const iraqMidnight = new Date("2026-12-31T21:00:00Z"); // 00:00 on 1 Jan in Iraq
+    expect(() => applyDiscounts(200000, ["EID10"], catalog, iraqMidnight)).toThrow(
+      DiscountError
+    );
+  });
+
+  it("spec row 6: a discount bigger than the total makes it 0", () => {
+    const bigFixed: Discount[] = [{ code: "BIG", kind: "fixed", value: 25000 }];
+    expect(applyDiscounts(10000, ["BIG"], bigFixed, midDecember)).toBe(0);
+  });
+
+  it("spec rule 5: with no codes the total does not change", () => {
+    expect(applyDiscounts(200000, [], catalog, midDecember)).toBe(200000);
+  });
+
+  it("spec rule 1: two different codes are rejected", () => {
+    expect(() =>
+      applyDiscounts(200000, ["EID10", "WELCOME"], catalog, midDecember)
+    ).toThrow(new DiscountError("You can use only one code per order"));
+  });
+
+  it("spec rule 6: half a dinar rounds up", () => {
+    expect(applyDiscounts(12345, ["EID10"], catalog, midDecember)).toBe(11111); // 11,110.5
+  });
 });
