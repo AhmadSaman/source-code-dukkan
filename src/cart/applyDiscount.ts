@@ -22,9 +22,17 @@ function findDiscount(code: string, catalog: Discount[]): Discount {
   return discount;
 }
 
+const IRAQ_OFFSET_MS = 3 * 60 * 60 * 1000; // Iraq is UTC+3, no daylight saving
+
+// Today's date in Iraq as "YYYY-MM-DD".
+function iraqDate(now: Date): string {
+  return new Date(now.getTime() + IRAQ_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+// expiresAt is the last valid day, so the code still works on that day.
 function isExpired(discount: Discount, today: Date): boolean {
   if (!discount.expiresAt) return false;
-  return discount.expiresAt < today.toISOString();
+  return discount.expiresAt < iraqDate(today);
 }
 
 /**
