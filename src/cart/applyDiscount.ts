@@ -14,7 +14,8 @@ export interface Discount {
 export class DiscountError extends Error {}
 
 function findDiscount(code: string, catalog: Discount[]): Discount {
-  const discount = catalog.find((d) => d.code === code);
+  const wanted = code.trim().toUpperCase();
+  const discount = catalog.find((d) => d.code.toUpperCase() === wanted);
   if (!discount) {
     throw new DiscountError(`Unknown discount code: ${code}`);
   }
