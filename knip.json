@@ -1,0 +1,6 @@
+{
+  "entry": ["src/**/*.ts!"],
+  "project": ["src/**/*.ts!"],
+  "eslint": false,
+  "vitest": false
+}
