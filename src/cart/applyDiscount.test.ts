@@ -74,4 +74,10 @@ describe("applyDiscounts", () => {
   it("spec rule 5: with no codes the total does not change", () => {
     expect(applyDiscounts(200000, [], catalog, midDecember)).toBe(200000);
   });
+
+  it("spec rule 1: two different codes are rejected", () => {
+    expect(() =>
+      applyDiscounts(200000, ["EID10", "WELCOME"], catalog, midDecember)
+    ).toThrow(new DiscountError("You can use only one code per order"));
+  });
 });

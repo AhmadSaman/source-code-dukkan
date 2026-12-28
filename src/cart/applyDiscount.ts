@@ -36,6 +36,10 @@ export function applyDiscounts(
   catalog: Discount[],
   today: Date = new Date()
 ): number {
+  if (codes.length > 1) {
+    throw new DiscountError("You can use only one code per order");
+  }
+
   let total = totalIqd;
 
   for (const code of codes) {
