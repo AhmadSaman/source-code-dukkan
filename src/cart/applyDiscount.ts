@@ -36,8 +36,9 @@ function isExpired(discount: Discount, today: Date): boolean {
 }
 
 /**
- * Applies each code in the order the customer entered them.
- * Returns the new total in IQD.
+ * Applies at most one discount code to the order (more than one throws).
+ * Codes ignore case and surrounding spaces.
+ * Returns the new total in whole IQD, never below 0.
  */
 export function applyDiscounts(
   totalIqd: number,
@@ -71,5 +72,5 @@ export function applyDiscounts(
     }
   }
 
-  return Math.round(total);
+  return Math.max(0, Math.round(total));
 }
