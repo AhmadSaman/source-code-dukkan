@@ -10,6 +10,8 @@ Dukkan takes real money. Decide the risk from what a change touches, not from it
   - Codes come from `node:crypto`, never from `Math.random()`.
   - The card works until the end of its last valid day.
   - If the SMS fails, the customer or the shop finds out.
+  - If a customer pays part with a gift card and the bank card payment then fails, the money goes back on the gift card.
+  - Wrong codes are limited, so nobody can try thousands of them.
 - `src/checkout/`: one order means one charge.
   - A timeout does not mean the payment failed. More retries can mean more charges.
   - Any change to `MAX_ATTEMPTS` needs its own pull request and a reason.
