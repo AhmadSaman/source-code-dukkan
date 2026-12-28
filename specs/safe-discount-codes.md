@@ -16,11 +16,15 @@ one order and got about 30% off. Another code stopped working on its last day.
 3. A code works until midnight in Iraq (UTC+3) at the end of its last day.
 4. The total is never below 0. A discount bigger than the total makes it 0.
 5. With no codes, the total does not change.
+6. The total is a whole number of dinars. Half a dinar rounds up, as the code does today.
 
 | Total | Codes | Time (UTC) | Result |
 | --- | --- | --- | --- |
 | 200,000 | EID10 | 15 Dec 12:00 | 180,000 |
 | 200,000 | EID10, EID10 | 15 Dec 12:00 | error |
+| 200,000 | EID10, WELCOME | 15 Dec 12:00 | error |
+| 200,000 | no codes | 15 Dec 12:00 | 200,000 |
+| 12,345 | EID10 | 15 Dec 12:00 | 11,111 |
 | 200,000 | " eid10 " | 15 Dec 12:00 | 180,000 |
 | 200,000 | EID10, last day 31 Dec | 31 Dec 20:59 | 180,000 |
 | 200,000 | EID10, last day 31 Dec | 31 Dec 21:00 | error |

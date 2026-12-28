@@ -80,4 +80,8 @@ describe("applyDiscounts", () => {
       applyDiscounts(200000, ["EID10", "WELCOME"], catalog, midDecember)
     ).toThrow(new DiscountError("You can use only one code per order"));
   });
+
+  it("spec rule 6: half a dinar rounds up", () => {
+    expect(applyDiscounts(12345, ["EID10"], catalog, midDecember)).toBe(11111); // 11,110.5
+  });
 });
